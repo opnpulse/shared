@@ -12,13 +12,16 @@
 // limitations under the License.
 
 import type { SxProps, Theme } from '@mui/material';
-import { AppBar, Box, IconButton, Stack, useMediaQuery, useScrollTrigger, useTheme } from '@mui/material';
+import { AppBar, Box, Button, IconButton, Stack, useMediaQuery, useScrollTrigger, useTheme } from '@mui/material';
 import { useTimeZone } from '@perses-dev/components';
 import { TimeRangeControls, useTimeZoneParams } from '@perses-dev/plugin-system';
+import CheckboxMultipleOutlineIcon from 'mdi-material-ui/CheckboxMultipleOutline';
 import PinOffOutline from 'mdi-material-ui/PinOffOutline';
 import PinOutline from 'mdi-material-ui/PinOutline';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
+import { BooleanParam, JsonParam, useQueryParam } from 'use-query-params';
+
 
 import { VariableList } from '../Variables';
 
@@ -37,6 +40,24 @@ export function DashboardStickyToolbar(props: DashboardStickyToolbarProps): Reac
 
   const { timeZone: contextTimeZone } = useTimeZone();
   const { timeZone, setTimeZone } = useTimeZoneParams(contextTimeZone);
+
+  const [panelSelectMode, setPanelSelectMode] = useQueryParam('panelSelectMode', BooleanParam);
+  const [selectedPanels, setSelectedPanels] = useQueryParam('selectedPanels', JsonParam);
+  const isSelectMode = panelSelectMode === true;
+  const selectedCount = Array.isArray(selectedPanels) ? selectedPanels.length : 0;
+
+  const handleSelectToggle = (): void => {
+    if (isSelectMode) {
+      setPanelSelectMode(undefined);
+      setSelectedPanels(undefined);
+    } else {
+      setPanelSelectMode(true);
+    }
+  };
+
+  const handleViewSelected = (): void => {
+    setPanelSelectMode(undefined);
+  };
 
   return (
     // marginBottom={-1} counteracts the marginBottom={1} on every variable input.
@@ -85,6 +106,23 @@ export function DashboardStickyToolbar(props: DashboardStickyToolbarProps): Reac
               </IconButton>
             )}
           </Box>
+          <Stack direction="row" alignItems="center" gap={1} pt={1} pl={isBiggerThanMd ? 1 : 0} flexShrink={0}>
+            {isSelectMode && selectedCount > 0 && (
+              <Button variant="contained" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={handleViewSelected}>
+                View Selected ({selectedCount})
+              </Button>
+            )}
+            <Button
+              variant="outlined"
+              size="small"
+              sx={{ whiteSpace: 'nowrap', mb: 1, fontSize: '14px', padding: '5px 15px' }}
+              startIcon={<CheckboxMultipleOutlineIcon />}
+              onClick={handleSelectToggle}
+              color={isSelectMode ? 'error' : 'secondary'}
+            >
+              {isSelectMode ? 'Cancel' : 'Select Panels'}
+            </Button>
+          </Stack>
           {isSticky && (
             <Stack
               m={isBiggerThanMd ? 1.5 : 1}

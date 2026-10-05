@@ -37,6 +37,7 @@ export interface PanelHeaderProps extends Omit<CardHeaderProps, OmittedProps> {
   queryResults: QueryData[];
   viewQueriesHandler?: PanelActionsProps['viewQueriesHandler'];
   readHandlers?: PanelActionsProps['readHandlers'];
+  detailedViewHandler?: PanelActionsProps['detailedViewHandler'];
   editHandlers?: PanelActionsProps['editHandlers'];
   pluginActions?: ReactNode[];
   itemActionsListConfig?: ItemAction[];
@@ -52,6 +53,7 @@ export function PanelHeader({
   links,
   queryResults,
   readHandlers,
+  detailedViewHandler,
   editHandlers,
   sx,
   extra,
@@ -120,6 +122,7 @@ export function PanelHeader({
                   informationTooltip={informationTooltip}
                   links={links}
                   readHandlers={readHandlers}
+                  detailedViewHandler={detailedViewHandler}
                   editHandlers={editHandlers}
                   viewQueriesHandler={viewQueriesHandler}
                   extra={extra}
@@ -170,6 +173,7 @@ export function PanelHeader({
             informationTooltip={informationTooltip}
             links={links}
             readHandlers={readHandlers}
+            detailedViewHandler={detailedViewHandler}
             editHandlers={editHandlers}
             viewQueriesHandler={viewQueriesHandler}
             extra={extra}

@@ -18,6 +18,7 @@ import type { Layout } from '@snapgridjs/react';
 import { GridLayout as SnapgridLayout, useContainerWidth, useResponsiveLayout } from '@snapgridjs/react';
 import type { ReactElement } from 'react';
 import { useMemo, useState } from 'react';
+import { BooleanParam, JsonParam, useQueryParam } from 'use-query-params';
 
 import { DEFAULT_MARGIN, GRID_LAYOUT_COLS, ROW_HEIGHT } from '../../constants';
 import { useRepeatVariableMaxValues, useViewPanelGroup } from '../../context';
@@ -65,6 +66,28 @@ export function Row({
   const variableValues = useVariableValues();
   const repeatVariableMaxValues = useRepeatVariableMaxValues();
 
+  const [detailedView] = useQueryParam('detailedView', BooleanParam);
+  const isDetailedView = detailedView === true;
+
+  // Selected panels view mode
+  const [selectedPanels] = useQueryParam('selectedPanels', JsonParam);
+  const [panelSelectMode] = useQueryParam('panelSelectMode', BooleanParam);
+  const isViewingSelected = Array.isArray(selectedPanels) && selectedPanels.length > 0 && panelSelectMode !== true;
+
+  // When viewing selected panels, only the selected items stay in the layout so that the grid
+  // compacts them vertically and no gaps are left behind by the hidden panels.
+  const selectedLayoutIds = useMemo<Set<string>>(() => {
+    if (!isViewingSelected || !Array.isArray(selectedPanels)) return new Set();
+    const refs = selectedPanels as string[];
+    return new Set(
+      Object.entries(groupDefinition.itemPanelKeys)
+        .filter(([, panelKey]) => refs.includes(panelKey))
+        .map(([layoutId]) => layoutId)
+    );
+  }, [isViewingSelected, selectedPanels, groupDefinition.itemPanelKeys]);
+
+  const groupHasSelectedPanels = !isViewingSelected || selectedLayoutIds.size > 0;
+
   const [isOpen, setIsOpen] = useState(!groupDefinition.isCollapsed);
 
   const { expandedItemLayouts, repeatMeta } = useMemo(
@@ -86,14 +109,14 @@ export function Row({
   const itemLayoutViewed = viewPanelItemId?.panelGroupItemLayoutId;
 
   // If there is a panel in view mode, we should hide the grid if the panel is not in the current group.
-  const isGridDisplayed = !viewPanelItemId || hasViewPanel;
+  const isGridDisplayed = (!viewPanelItemId || hasViewPanel) && groupHasSelectedPanels;
 
   // Item layout is override if there is a panel in view mode
   const itemLayouts: PanelGroupItemLayout[] = useMemo(() => {
     if (itemLayoutViewed) {
       const viewedItem = expandedItemLayouts.find((item) => item.i === itemLayoutViewed);
       if (!viewedItem) return [];
-      const rowTitleHeight = 40 + 8; // 40 is the height of the row title and 8 is the margin height
+      const rowTitleHeight = isDetailedView ? 0 : 40 + 8; // 40 is the row title height, 8 the margin; the title is hidden in detailed view
       return [
         {
           ...viewedItem,
@@ -108,8 +131,12 @@ export function Row({
       ];
     }
     // Snapgrid renders a controlled layout as-is: resolve overlaps caused by expanded repeat panels.
-    return compactLayout(expandedItemLayouts);
-  }, [expandedItemLayouts, itemLayoutViewed, panelFullHeight]);
+    // When viewing selected panels, drop the unselected ones first so compaction removes their gaps.
+    const displayedLayouts = isViewingSelected
+      ? expandedItemLayouts.filter((item) => selectedLayoutIds.has(item.i))
+      : expandedItemLayouts;
+    return compactLayout(displayedLayouts);
+  }, [expandedItemLayouts, itemLayoutViewed, panelFullHeight, isDetailedView, isViewingSelected, selectedLayoutIds]);
 
   const layouts = useMemo(
     () => ({ sm: itemLayouts.map((item) => ({ ...item, i: encodeGridItemId(item.i, repeatVariable) })) }),
@@ -183,7 +210,7 @@ export function Row({
 
   return (
     <GridContainer sx={containerSx}>
-      {groupDefinition.title && (
+      {groupDefinition.title && !isDetailedView && !isViewingSelected && (
         <GridTitle panelGroupId={panelGroupId} title={groupDefinition.title} collapse={collapse} />
       )}
       <Collapse in={isOpen || hasViewPanel} unmountOnExit appear={false} data-testid="panel-group-content">

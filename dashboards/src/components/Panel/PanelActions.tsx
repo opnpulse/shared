@@ -15,6 +15,7 @@ import { Stack, Box, CircularProgress, styled, Popper, ClickAwayListener } from 
 import { InfoTooltip } from '@perses-dev/components';
 import type { QueryData } from '@perses-dev/plugin-system';
 import type { Link, Notice } from '@perses-dev/spec';
+import OpenInNewIcon from 'mdi-material-ui/OpenInNew';
 import AlertIcon from 'mdi-material-ui/Alert';
 import AlertCircleIcon from 'mdi-material-ui/AlertCircle';
 import ArrowCollapseIcon from 'mdi-material-ui/ArrowCollapse';
@@ -63,6 +64,9 @@ export interface PanelActionsProps {
     isPanelViewed?: boolean;
     onViewPanelClick: () => void;
   };
+  detailedViewHandler?: {
+    onDetailedViewClick: () => void;
+  };
   viewQueriesHandler?: {
     onClick: () => void;
   };
@@ -83,6 +87,7 @@ const ConditionalBox = styled(Box)({
 export const PanelActions: React.FC<PanelActionsProps> = ({
   editHandlers,
   readHandlers,
+  detailedViewHandler,
   viewQueriesHandler,
   extra,
   title,
@@ -195,6 +200,23 @@ export const PanelActions: React.FC<PanelActionsProps> = ({
     );
   }, [informationTooltip]);
 
+  const detailedViewAction = useMemo((): ReactNode | undefined => {
+    if (detailedViewHandler !== undefined) {
+      return (
+        <InfoTooltip description={TOOLTIP_TEXT.detailedViewPanel}>
+          <HeaderIconButton
+            aria-label={ARIA_LABEL_TEXT.detailedViewPanel(title)}
+            size="small"
+            onClick={detailedViewHandler.onDetailedViewClick}
+          >
+            <OpenInNewIcon fontSize="inherit" />
+          </HeaderIconButton>
+        </InfoTooltip>
+      );
+    }
+    return undefined;
+  }, [detailedViewHandler, title]);
+
   const viewQueryAction = useMemo(() => {
     if (!viewQueriesHandler?.onClick) return null;
     return (
@@ -289,7 +311,7 @@ export const PanelActions: React.FC<PanelActionsProps> = ({
           <OverflowMenu title={title}>
             {descriptionAction} {linksAction} {queryStateIndicator} {noticesIndicator}
             {informationTooltipIcon} {extraActions} {viewQueryAction}
-            {readActions} {pluginActions} {itemActions}
+            {readActions} {detailedViewAction} {pluginActions} {itemActions}
             {editActions}
           </OverflowMenu>
           {moveAction}
@@ -313,6 +335,7 @@ export const PanelActions: React.FC<PanelActionsProps> = ({
           {extraActions}
           {readActions}
           {informationTooltipIcon}
+          {detailedViewAction}
           <OverflowMenu title={title}>
             {editActions} {viewQueryAction} {pluginActions} {itemActions}
           </OverflowMenu>
@@ -336,7 +359,7 @@ export const PanelActions: React.FC<PanelActionsProps> = ({
         <OnHover>
           {extraActions}
           {viewQueryAction}
-          {readActions} {informationTooltipIcon} {editActions}
+          {readActions} {informationTooltipIcon} {detailedViewAction} {editActions}
           {/* Show plugin actions inside a menu if it gets crowded */}
           {pluginActions.length <= 1 ? pluginActions : <OverflowMenu title={title}>{pluginActions}</OverflowMenu>}
           {itemActions.length <= 1 ? (

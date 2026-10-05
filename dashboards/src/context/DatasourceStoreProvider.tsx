@@ -28,6 +28,8 @@ import type { DashboardSpec, DatasourceSelector, DatasourceSpec } from '@perses-
 import type { ReactElement, ReactNode } from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
+import { useDecodedActiveUser } from './useDecodedUser';
+
 export interface DatasourceStoreProviderProps {
   dashboardResource?: DashboardResource;
   projectName?: string;
@@ -51,6 +53,7 @@ export function DatasourceStoreProvider(props: DatasourceStoreProviderProps): Re
   const project = projectName ?? dashboardResource?.metadata.project;
 
   const { getPlugin, listPluginMetadata } = usePluginRegistry();
+  const owner = useDecodedActiveUser();
 
   // Helper to create cache key from DatasourceSelector
   const createCacheKey = useCallback(
@@ -72,6 +75,7 @@ export function DatasourceStoreProvider(props: DatasourceStoreProviderProps): Re
           proxyUrl: buildDatasourceProxyUrl(datasourceApi, {
             project: dashboardResource.metadata.project,
             dashboard: dashboardResource.metadata.name,
+            owner: owner,
             name: dashboardDatasource.name,
           }),
         };
@@ -90,6 +94,7 @@ export function DatasourceStoreProvider(props: DatasourceStoreProviderProps): Re
           spec: datasource.spec,
           proxyUrl: buildDatasourceProxyUrl(datasourceApi, {
             project: datasource.metadata.project,
+            owner: owner,
             name: datasource.metadata.name,
           }),
         };
@@ -257,7 +262,11 @@ export function DatasourceStoreProvider(props: DatasourceStoreProviderProps): Re
   return <DatasourceStoreContext.Provider value={ctxValue}>{children}</DatasourceStoreContext.Provider>;
 }
 
-function buildDatasourceProxyUrl(api: DatasourceApi, params: BuildDatasourceProxyUrlParams): string {
+// The owner is an Observe-specific addition: proxy routes are owner-scoped here, while
+// BuildDatasourceProxyUrlParams upstream has no such field. The app's buildProxyUrl reads it.
+type OwnerScopedProxyUrlParams = BuildDatasourceProxyUrlParams & { owner?: string };
+
+function buildDatasourceProxyUrl(api: DatasourceApi, params: OwnerScopedProxyUrlParams): string {
   return api.buildProxyUrl ? api.buildProxyUrl(params) : '';
 }
 
