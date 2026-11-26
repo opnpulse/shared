@@ -142,7 +142,7 @@ export const DashboardToolbar = (props: DashboardToolbarProps): ReactElement => 
             </ErrorBoundary>
           </Box>
           <Stack direction="row" ml="auto" flexWrap="wrap" justifyContent="end">
-            <Stack direction="row" spacing={1} mt={1} ml={1}>
+            <Stack direction="row" alignItems="center" spacing={1} mt={1} ml={1}>
               <SelectPanelsButton />
               <TimeRangeControls timeZone={timeZone} onTimeZoneChange={(tz) => setTimeZone(tz.value)} />
               <DownloadButton />

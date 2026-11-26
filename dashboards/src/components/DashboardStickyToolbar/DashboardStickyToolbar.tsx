@@ -148,7 +148,6 @@ export function SelectPanelsButton(): ReactElement {
         size="small"
         sx={{
           whiteSpace: 'nowrap',
-          height: 40,
           padding: '5px 15px',
           fontSize: '14px',
           fontWeight: 400,
