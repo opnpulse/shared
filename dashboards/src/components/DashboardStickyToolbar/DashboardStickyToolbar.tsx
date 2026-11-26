@@ -46,24 +46,6 @@ export function DashboardStickyToolbar(props: DashboardStickyToolbarProps): Reac
 
   const { timeZone, setTimeZone } = useTimeZoneParams('local');
 
-  const [panelSelectMode, setPanelSelectMode] = useQueryParam('panelSelectMode', BooleanParam);
-  const [selectedPanels, setSelectedPanels] = useQueryParam('selectedPanels', JsonParam);
-  const isSelectMode = panelSelectMode === true;
-  const selectedCount = Array.isArray(selectedPanels) ? selectedPanels.length : 0;
-
-  const handleSelectToggle = (): void => {
-    if (isSelectMode) {
-      setPanelSelectMode(undefined);
-      setSelectedPanels(undefined);
-    } else {
-      setPanelSelectMode(true);
-    }
-  };
-
-  const handleViewSelected = (): void => {
-    setPanelSelectMode(undefined);
-  };
-
   return (
     // marginBottom={-1} counteracts the marginBottom={1} on every variable input.
     // The margin on the inputs is for spacing between inputs, but is not meant to add space to bottom of the container.
@@ -111,37 +93,73 @@ export function DashboardStickyToolbar(props: DashboardStickyToolbarProps): Reac
               </IconButton>
             )}
           </Box>
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="flex-end"
-            flexWrap="wrap"
-            gap={1}
-            pt={1}
-            pb={1}
-            pl={isBiggerThanMd ? 1 : 0}
-            pr={isSticky ? 1.5 : 0}
-            flexShrink={0}
-          >
-            {isSelectMode && selectedCount > 0 && (
-              <Button variant="contained" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={handleViewSelected}>
-                View Selected ({selectedCount})
-              </Button>
-            )}
-            <Button
-              variant="outlined"
-              size="small"
-              sx={{ whiteSpace: 'nowrap', fontSize: '14px', padding: '5px 15px' }}
-              startIcon={<CheckboxMultipleOutlineIcon />}
-              onClick={handleSelectToggle}
-              color={isSelectMode ? 'error' : 'secondary'}
+          {isSticky && (
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="flex-end"
+              flexWrap="wrap"
+              gap={1}
+              pt={1}
+              pb={1}
+              pl={isBiggerThanMd ? 1 : 0}
+              pr={isSticky ? 1.5 : 0}
+              flexShrink={0}
             >
-              {isSelectMode ? 'Cancel' : 'Select Panels'}
-            </Button>
-            {isSticky && <TimeRangeControls timeZone={timeZone} onTimeZoneChange={(tz) => setTimeZone(tz.value)} />}
-          </Stack>
+              <SelectPanelsButton />
+              <TimeRangeControls timeZone={timeZone} onTimeZoneChange={(tz) => setTimeZone(tz.value)} />
+            </Stack>
+          )}
         </Box>
       </AppBar>
     </Box>
+  );
+}
+
+// Rendered next to the time range controls (DashboardToolbar, and the sticky toolbar while scrolling).
+export function SelectPanelsButton(): ReactElement {
+  const [panelSelectMode, setPanelSelectMode] = useQueryParam('panelSelectMode', BooleanParam);
+  const [selectedPanels, setSelectedPanels] = useQueryParam('selectedPanels', JsonParam);
+  const isSelectMode = panelSelectMode === true;
+  const selectedCount = Array.isArray(selectedPanels) ? selectedPanels.length : 0;
+
+  const handleSelectToggle = (): void => {
+    if (isSelectMode) {
+      setPanelSelectMode(undefined);
+      setSelectedPanels(undefined);
+    } else {
+      setPanelSelectMode(true);
+    }
+  };
+
+  const handleViewSelected = (): void => {
+    setPanelSelectMode(undefined);
+  };
+
+  return (
+    <>
+      {isSelectMode && selectedCount > 0 && (
+        <Button variant="contained" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={handleViewSelected}>
+          View Selected ({selectedCount})
+        </Button>
+      )}
+      <Button
+        variant="outlined"
+        size="small"
+        sx={{
+          whiteSpace: 'nowrap',
+          height: 40,
+          padding: '5px 15px',
+          fontSize: '14px',
+          fontWeight: 400,
+          color: isSelectMode ? undefined : 'text.primary',
+        }}
+        startIcon={<CheckboxMultipleOutlineIcon />}
+        onClick={handleSelectToggle}
+        color={isSelectMode ? 'error' : 'secondary'}
+      >
+        {isSelectMode ? 'Cancel' : 'Select Panels'}
+      </Button>
+    </>
   );
 }

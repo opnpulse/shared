@@ -24,7 +24,7 @@ import { EditDatasourcesButton } from '../Datasources';
 import { EditButton } from '../EditButton';
 import { EditJsonButton } from '../EditJsonButton';
 import { SaveDashboardButton } from '../SaveDashboardButton';
-import { DashboardStickyToolbar } from '../DashboardStickyToolbar';
+import { DashboardStickyToolbar, SelectPanelsButton } from '../DashboardStickyToolbar';
 import { EditAnnotationsButton } from '../Annotations/EditAnnotationsButton';
 import { EditDashboardLinksButton } from '../DashboardLinks';
 import { LinksDisplay } from '../LinksDisplay';
@@ -143,6 +143,7 @@ export const DashboardToolbar = (props: DashboardToolbarProps): ReactElement => 
           </Box>
           <Stack direction="row" ml="auto" flexWrap="wrap" justifyContent="end">
             <Stack direction="row" spacing={1} mt={1} ml={1}>
+              <SelectPanelsButton />
               <TimeRangeControls timeZone={timeZone} onTimeZoneChange={(tz) => setTimeZone(tz.value)} />
               <DownloadButton />
               <EditJsonButton isReadonly={!isEditMode} />
