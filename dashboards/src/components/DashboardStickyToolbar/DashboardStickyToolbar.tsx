@@ -146,14 +146,14 @@ export function SelectPanelsButton(): ReactElement {
       <Button
         variant="outlined"
         size="small"
-        sx={{
+        sx={(theme) => ({
+          ...theme.typography.body1,
+          textTransform: 'none',
           whiteSpace: 'nowrap',
           height: 40,
           padding: '5px 15px',
-          fontSize: '14px',
-          fontWeight: 400,
-          color: isSelectMode ? undefined : 'text.primary',
-        }}
+          color: isSelectMode ? undefined : theme.palette.text.primary,
+        })}
         startIcon={<CheckboxMultipleOutlineIcon />}
         onClick={handleSelectToggle}
         color={isSelectMode ? 'error' : 'secondary'}
