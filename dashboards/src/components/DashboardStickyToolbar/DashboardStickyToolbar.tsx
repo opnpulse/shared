@@ -111,7 +111,18 @@ export function DashboardStickyToolbar(props: DashboardStickyToolbarProps): Reac
               </IconButton>
             )}
           </Box>
-          <Stack direction="row" alignItems="center" gap={1} pt={1} pl={isBiggerThanMd ? 1 : 0} flexShrink={0}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="flex-end"
+            flexWrap="wrap"
+            gap={1}
+            pt={1}
+            pb={1}
+            pl={isBiggerThanMd ? 1 : 0}
+            pr={isSticky ? 1.5 : 0}
+            flexShrink={0}
+          >
             {isSelectMode && selectedCount > 0 && (
               <Button variant="contained" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={handleViewSelected}>
                 View Selected ({selectedCount})
@@ -120,25 +131,15 @@ export function DashboardStickyToolbar(props: DashboardStickyToolbarProps): Reac
             <Button
               variant="outlined"
               size="small"
-              sx={{ whiteSpace: 'nowrap', mb: 1, fontSize: '14px', padding: '5px 15px' }}
+              sx={{ whiteSpace: 'nowrap', fontSize: '14px', padding: '5px 15px' }}
               startIcon={<CheckboxMultipleOutlineIcon />}
               onClick={handleSelectToggle}
               color={isSelectMode ? 'error' : 'secondary'}
             >
               {isSelectMode ? 'Cancel' : 'Select Panels'}
             </Button>
+            {isSticky && <TimeRangeControls timeZone={timeZone} onTimeZoneChange={(tz) => setTimeZone(tz.value)} />}
           </Stack>
-          {isSticky && (
-            <Stack
-              m={isBiggerThanMd ? 1.5 : 1}
-              mt={isBiggerThanMd ? 1.5 : 0}
-              ml={isBiggerThanMd ? 1.5 : 'auto'}
-              direction="row"
-              justifyContent="end"
-            >
-              <TimeRangeControls timeZone={timeZone} onTimeZoneChange={(tz) => setTimeZone(tz.value)} />
-            </Stack>
-          )}
         </Box>
       </AppBar>
     </Box>
